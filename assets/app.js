@@ -27,6 +27,18 @@ const PUT    = (path, body)  => api('PUT',    path, body);
 const PATCH  = (path, body)  => api('PATCH',  path, body);
 const DELETE = (path)        => api('DELETE', path);
 
+// ── Date formatting ───────────────────────────────────────────────────────────
+function fmtDate(iso) {
+  if (!iso) return '—';
+  const [y, m, d] = iso.split('-');
+  return `${d}/${m}/${y}`;
+}
+function fmtDateTime(dt) {
+  if (!dt) return '—';
+  const [date, time] = dt.split(' ');
+  return `${fmtDate(date)}${time ? ' ' + time.slice(0, 5) : ''}`;
+}
+
 // ── Feature flags ─────────────────────────────────────────────────────────────
 
 async function load_features() {
@@ -904,7 +916,7 @@ function runs_section(label, runs) {
             <td style="font-family:monospace;font-size:12px">${r.fitness_score ?? '—'}</td>
             <td>${badge_status(r.status || (r.is_published?'confermato':'proposta'))}</td>
             <td>${reqBadge}</td>
-            <td style="font-size:12px">${r.created_at.slice(0,16)}</td>
+            <td style="font-size:12px">${fmtDateTime(r.created_at)}</td>
             <td class="actions-cell">${run_actions(r)}</td>
           </tr>`;
         }).join('')}
@@ -946,7 +958,7 @@ window.view_run_requests = async id => {
       const nota_admin = r.note_admin
         ? `<div style="font-size:11px;color:var(--text-dim);margin-top:3px">💬 ${r.note_admin}</div>`
         : '';
-      const date = r.date_to && r.date_to !== r.request_date ? `${r.request_date} → ${r.date_to}` : r.request_date;
+      const date = r.date_to && r.date_to !== r.request_date ? `${fmtDate(r.request_date)} → ${fmtDate(r.date_to)}` : fmtDate(r.request_date);
       const tipo = r.type === 'ferie' ? '🏖 Ferie' : `⏰ Fascia oraria${r.time_from ? ` (${r.time_from.slice(0,5)}–${r.time_to.slice(0,5)})` : ''}`;
       const rid  = r.request_id;
 
@@ -1418,7 +1430,7 @@ async function render_my_archive(el) {
             : `<span style="color:var(--text-dim)">0h</span>`);
 
       return `<tr>
-        <td><strong>${day.day_name}</strong><br><span style="color:var(--text-dim);font-size:11px">${day.date}</span></td>
+        <td><strong>${day.day_name}</strong><br><span style="color:var(--text-dim);font-size:11px">${fmtDate(day.date)}</span></td>
         <td style="white-space:nowrap">${propCell}</td>
         <td>${declaredCell}</td>
         <td>${deltaCell}</td>
@@ -1491,11 +1503,11 @@ async function render_my_requests() {
     const canCancel = r.status === 'inviata';
     let dateLabel, typeLabel;
     if (r.type === 'ferie') {
-      dateLabel  = r.date_to && r.date_to !== r.request_date ? `${r.request_date} → ${r.date_to}` : r.request_date;
+      dateLabel  = r.date_to && r.date_to !== r.request_date ? `${fmtDate(r.request_date)} → ${fmtDate(r.date_to)}` : fmtDate(r.request_date);
       typeLabel  = '🏖 Ferie';
     } else {
       const times = r.time_from ? ` (${r.time_from.slice(0,5)}–${r.time_to.slice(0,5)})` : '';
-      dateLabel  = r.request_date;
+      dateLabel  = fmtDate(r.request_date);
       typeLabel  = `⏰ Fascia oraria${times}`;
     }
     const motiv = r.note_admin
@@ -1506,7 +1518,7 @@ async function render_my_requests() {
       <td>${typeLabel}</td>
       <td style="max-width:200px;font-size:12px;color:var(--text-dim)">${r.note || '—'}</td>
       <td>${badge_request_status(r.status)}${motiv}</td>
-      <td style="font-size:12px;color:var(--text-dim)">${r.created_at.slice(0,16)}</td>
+      <td style="font-size:12px;color:var(--text-dim)">${fmtDateTime(r.created_at)}</td>
       <td>${canCancel ? `<button class="btn btn-danger btn-sm" onclick="my_req_cancel(${r.request_id})">✕ Annulla</button>` : ''}</td>
     </tr>`;
   }).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--text-dim)">Nessuna richiesta inviata.</td></tr>';
@@ -1619,11 +1631,11 @@ async function render_admin_requests() {
   const rows = reqs.length ? reqs.map(r => {
     let dateLabel, typeLabel;
     if (r.type === 'ferie') {
-      dateLabel = r.date_to && r.date_to !== r.request_date ? `${r.request_date} → ${r.date_to}` : r.request_date;
+      dateLabel = r.date_to && r.date_to !== r.request_date ? `${fmtDate(r.request_date)} → ${fmtDate(r.date_to)}` : fmtDate(r.request_date);
       typeLabel = '🏖 Ferie';
     } else {
       const times = r.time_from ? ` (${r.time_from.slice(0,5)}–${r.time_to.slice(0,5)})` : '';
-      dateLabel = r.request_date;
+      dateLabel = fmtDate(r.request_date);
       typeLabel = `⏰ Fascia oraria${times}`;
     }
     const btns = STATUS_OPTIONS
@@ -1645,7 +1657,7 @@ async function render_admin_requests() {
       <td>${typeLabel}</td>
       <td style="max-width:180px;font-size:12px;color:var(--text-dim)">${r.note || '—'}</td>
       <td>${badge_request_status(r.status)}${noteAdmin}</td>
-      <td style="font-size:12px;color:var(--text-dim)">${r.created_at.slice(0,16)}</td>
+      <td style="font-size:12px;color:var(--text-dim)">${fmtDateTime(r.created_at)}</td>
       <td class="actions-cell" id="admin-req-actions-${r.request_id}">${btns}</td>
     </tr>`;
   }).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--text-dim)">Nessuna richiesta.</td></tr>';
@@ -2101,7 +2113,7 @@ function _build_run_detail(run, today) {
         : cons_status_badge(t.status);
       return `<tr>
         <td><strong>${day.day_name}</strong>${isToday ? ' <span style="color:var(--accent);font-size:10px">OGGI</span>' : ''}
-            <br><span style="color:var(--text-dim);font-size:11px">${day.date}</span></td>
+            <br><span style="color:var(--text-dim);font-size:11px">${fmtDate(day.date)}</span></td>
         <td style="white-space:nowrap">${propCell}</td>
         <td>${declLabel}</td>
         <td>${deltaCell}</td>
@@ -2113,7 +2125,7 @@ function _build_run_detail(run, today) {
     if (!isPast) {
       return `<tr style="opacity:.4">
         <td><strong>${day.day_name}</strong>
-            <br><span style="color:var(--text-dim);font-size:11px">${day.date}</span></td>
+            <br><span style="color:var(--text-dim);font-size:11px">${fmtDate(day.date)}</span></td>
         <td style="white-space:nowrap">${propCell}</td>
         <td colspan="3" style="color:var(--text-dim);font-size:12px">Non ancora disponibile</td>
       </tr>`;
@@ -2123,7 +2135,7 @@ function _build_run_detail(run, today) {
     const cid = `cons-cell-${rid}-${day.day_id}`;
     return `<tr${isToday ? ' style="background:rgba(99,102,241,.06)"' : ''}>
       <td><strong>${day.day_name}</strong>${isToday ? ' <span style="color:var(--accent);font-size:10px">OGGI</span>' : ''}
-          <br><span style="color:var(--text-dim);font-size:11px">${day.date}</span></td>
+          <br><span style="color:var(--text-dim);font-size:11px">${fmtDate(day.date)}</span></td>
       <td style="white-space:nowrap">${propCell}</td>
       <td id="${cid}">${_cons_cell_html(rid, day, t)}</td>
       <td>${deltaCell}</td>
@@ -2288,7 +2300,7 @@ function _cons_dd_content(runs, today) {
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
         <div>
           <strong>${DAYS[day.day_id] ?? day.day_id}</strong>
-          <span style="color:var(--text-dim);font-size:13px"> ${day.date}</span>
+          <span style="color:var(--text-dim);font-size:13px"> ${fmtDate(day.date)}</span>
           <span style="margin-left:8px;color:var(--text-dim);font-size:13px">
             ${fmt_time(day.proposed_start)}–${fmt_time(day.proposed_end)}
           </span>
@@ -2759,7 +2771,7 @@ function _adm_emp_section(run, emp) {
     }
 
     return `<tr>
-      <td><strong>${day.day_name}</strong><br><span style="color:var(--text-dim);font-size:11px">${day.date}</span></td>
+      <td><strong>${day.day_name}</strong><br><span style="color:var(--text-dim);font-size:11px">${fmtDate(day.date)}</span></td>
       <td style="white-space:nowrap">${hasShift
         ? `${fmt_time(day.proposed_start)}–${fmt_time(day.proposed_end)} <span style="color:var(--text-dim)">${fmt_hm(day.proposed_hours)}</span>`
         : (isWorkDayEmp && per_day_emp
