@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08080F">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="manifest.json">
+  <title>Orari Bar</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<!-- ── Login ──────────────────────────────────────────────────────────────────── -->
+<div id="login-page" style="display:none">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="logo-icon">🍺</div>
+      <div>
+        <div class="logo-title">Orari Bar</div>
+        <div class="logo-sub">Gestione turni del personale</div>
+      </div>
+    </div>
+    <div class="login-heading">Accedi</div>
+    <div class="login-sub">Inserisci le tue credenziali per continuare</div>
+    <form id="login-form">
+      <div class="form-group">
+        <label for="login-username">Username</label>
+        <input type="text" id="login-username" autocomplete="username" required placeholder="Il tuo username">
+      </div>
+      <div class="form-group">
+        <label for="login-password">Password</label>
+        <input type="password" id="login-password" autocomplete="current-password" required placeholder="••••••••">
+      </div>
+      <div id="login-error" style="color:var(--danger);font-size:13px;margin-bottom:14px;min-height:18px"></div>
+      <button type="submit" class="btn btn-primary btn-block btn-lg">Accedi →</button>
+    </form>
+  </div>
+</div>
+
+<!-- ── App ────────────────────────────────────────────────────────────────────── -->
+<div id="app" style="display:none">
+
+  <!-- Desktop sidebar -->
+  <aside id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">
+        <div class="logo-icon">🍺</div>
+        <div>
+          <div class="logo-title">Orari Bar</div>
+          <div class="logo-sub">Gestione turni</div>
+        </div>
+      </div>
+    </div>
+    <nav id="main-nav"></nav>
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="user-avatar" id="sidebar-avatar">—</div>
+        <div class="user-info">
+          <div class="user-name" id="sidebar-username">—</div>
+          <div class="user-role" id="sidebar-role">—</div>
+        </div>
+        <button class="btn-logout" onclick="logout()" title="Esci">⏏</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div id="main">
+    <!-- Topbar (mobile: shows page title + user) -->
+    <div id="topbar">
+      <h2 id="page-title">—</h2>
+      <div class="topbar-user">
+        <div class="user-avatar" id="topbar-avatar">—</div>
+        <button class="btn btn-ghost btn-sm" onclick="logout()">Esci</button>
+      </div>
+    </div>
+    <div id="content">
+      <div class="loading-msg">Caricamento…</div>
+    </div>
+  </div>
+
+  <!-- Mobile bottom nav -->
+  <nav id="bottom-nav"></nav>
+
+</div>
+
+<!-- Alerts -->
+<div id="alert-bar"></div>
+
+<script src="assets/app.js?v=20260330a"></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  }
+</script>
+</body>
+</html>
